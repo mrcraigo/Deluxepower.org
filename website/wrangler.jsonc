@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "deluxe-power",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-20",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "deluxe-power", "database_id": "REPLACED_BY_DEPLOY", "migrations_dir": "migrations" }
+  ],
+  // Once a day, about 5-6pm Canberra time: queue tomorrow's reminders and quote follow-ups.
+  "triggers": { "crons": ["0 7 * * *"] },
+  "observability": { "enabled": true, "traces": { "enabled": true } }
+  // Automatic email: enable Cloudflare Email Sending for the domain, then uncomment (needs a comma above).
+  // "send_email": [{ "name": "EMAIL" }]
+}
