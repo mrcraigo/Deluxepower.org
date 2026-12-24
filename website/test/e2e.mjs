@@ -40,7 +40,7 @@ try {
   for (const p of ['/', '/book', '/terms', '/privacy', '/nowhere', '/desk']) assert.doesNotMatch((await req(p)).t, /Deluxe Power|(logo|icon)\.webp|favicon\.ico/, p); ok('the licence shows and the Deluxe Power name stays hidden until it is registered');
 
   let q = (await req('/api/times', { items: [{ id: 3, qty: 2 }], zone: 3 })).j;
-  assert.equal(q.total, 43500 * 2 + 5000); assert.equal(q.minutes, 240); assert.equal(q.deposit, 27600); assert.ok(q.days.length > 10); assert.ok(q.days.every((d) => ![0, 6].includes(new Date(d.date).getUTCDay()))); assert.ok(!q.days.some((d) => /-12-25$|-01-01$|-01-26$/.test(d.date))); ok('prices, travel, deposit and free days add up');
+  assert.equal(q.total, 48500 * 2 + 5000); assert.equal(q.minutes, 240); assert.equal(q.deposit, 30600); assert.ok(q.days.length > 10); assert.ok(q.days.every((d) => ![0, 6].includes(new Date(d.date).getUTCDay()))); assert.ok(!q.days.some((d) => /-12-25$|-01-01$|-01-26$/.test(d.date))); ok('prices, travel, deposit and free days add up');
   assert.equal((await req('/api/times', { items: [{ id: 3, qty: 99 }], zone: 1 })).s, 400); assert.equal((await req('/api/times', { items: [{ id: 9, qty: 1 }], zone: 1 })).s, 400); assert.equal((await req('/api/times', { items: [{ id: 13, qty: 1 }], zone: 1 })).s, 400); ok('silly quantities, quote-only and hidden jobs are refused');
   const slot = { items: [{ id: 3, qty: 1 }], zone: 1, date: q.days[0].date, start: 570 };
   const two = await Promise.all([req('/api/book', { ...who, ...slot }), req('/api/book', { ...who, name: 'Other', email: 'o@example.com', ...slot })]);
@@ -51,9 +51,9 @@ try {
 
   let id = (await desk('jobs'))[0].id;
   await desk(`jobs/${id}/status`, { to: 'confirmed' }); await desk(`jobs/${id}/payment`, { cents: 10000, method: 'cash' }); await desk(`jobs/${id}/status`, { to: 'done' });
-  let j = await desk('jobs/' + id); assert.equal(j.owing_cents, 33500); assert.equal(j.status, 'done');
+  let j = await desk('jobs/' + id); assert.equal(j.owing_cents, 38500); assert.equal(j.status, 'done');
   r = await req(link); assert.match(r.t, /Invoice DP-/); assert.doesNotMatch(r.t, /Tax invoice/); assert.match(r.t, /No GST has been charged/); assert.match(r.t, /<b>Craig McMillan<\/b>/); assert.doesNotMatch(r.t, /Deluxe Power/); assert.ok((await desk('messages')).every((m) => !/Deluxe Power/.test(m.body))); ok('finished job turns into an invoice with no GST');
-  await desk(`jobs/${id}/payment`, { cents: 33500, method: 'bank transfer' }); assert.equal((await desk('jobs/' + id)).status, 'paid');
+  await desk(`jobs/${id}/payment`, { cents: 38500, method: 'bank transfer' }); assert.equal((await desk('jobs/' + id)).status, 'paid');
   await desk(`jobs/${id}/payment`, { cents: -5000, method: 'cash' }); j = await desk('jobs/' + id); assert.equal(j.status, 'done'); assert.equal(j.owing_cents, 5000); ok('payments and refunds balance');
 
   await req('/api/enquiry', { name: '<script>alert(1)</script>', phone: '0400000000', message: 'hello' });

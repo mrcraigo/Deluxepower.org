@@ -2,8 +2,8 @@
 INSERT INTO services (sort,name,blurb,kind,price_cents,minutes,max_qty,active,note) VALUES
 (1,'Six LED downlights','Old fittings out, six dimmable tri-colour downlights in, on a new dimmer.','fixed',68000,180,4,1,'Check this price before launch.'),
 (2,'Four double power points','Four new double power points run from circuits you already have.','fixed',69000,180,3,1,'Check this price before launch.'),
-(3,'Ceiling fan, supplied and fitted','Quiet DC fan with a dimmable light and remote, where there is a light now. Timber brace in the roof included.','fixed',43500,120,5,1,'Check this price before launch.'),
-(4,'Ceiling fan, you supply it','Your fan, fitted where there is a light now, with a remote and a timber brace.','fixed',26000,90,5,1,'Check this price before launch.'),
+(3,'Ceiling fan, supplied and fitted','Quiet DC fan with a dimmable light and remote, where there is a light now. Timber brace in the roof included.','fixed',48500,120,5,1,'Check this price before launch.'),
+(4,'Ceiling fan, you supply it','Your fan, fitted where there is a light now, with a remote and a timber brace.','fixed',29500,90,5,1,'Check this price before launch.'),
 (5,'Dimmers and sensor lights','Three dimmers and two motion sensors, supplied and fitted.','fixed',54000,150,2,1,'Check this price before launch.'),
 (6,'Outdoor lighting','Two sensor floodlights and two wall lights, wired and weatherproofed.','fixed',78000,240,2,1,'Check this price before launch.'),
 (7,'Electrical safety check','A whole-house check with a written report you can keep.','fixed',22000,120,1,1,'Check this price before launch.'),
