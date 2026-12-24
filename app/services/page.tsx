@@ -4,8 +4,8 @@ import { SERVICES, SERVICE_CATEGORIES } from '@/lib/data';
 import { formatPrice } from '@/lib/data';
 
 export const metadata = {
-  title: 'Electrical Services & Rates | DeluxePower Canberra',
-  description: 'Upfront pricing for all electrical services in Canberra/ACT. Powerpoints, lighting, switchboards, EV chargers, solar wiring and more.',
+  title: 'Electrical Services & Rates | Craig McMillan, Canberra Electrician',
+  description: 'Indicative pricing for electrical services in Canberra/ACT. Powerpoints, lighting, switchboards, EV chargers, solar wiring and more.',
 };
 
 export default function ServicesPage() {
@@ -57,7 +57,7 @@ export default function ServicesPage() {
                         <span className="badge bg-electric-500/10 text-electric-600 mb-2">Popular</span>
                       )}
                       {service.emergency && (
-                        <span className="badge bg-red-100 text-red-700 mb-2">24/7 Emergency</span>
+                        <span className="badge bg-red-100 text-red-700 mb-2">After Hours</span>
                       )}
                       <h3 className="font-semibold text-navy-900">{service.name}</h3>
                       <p className="mt-1.5 text-sm text-slate-500">{service.description}</p>
@@ -74,9 +74,7 @@ export default function ServicesPage() {
                       <div>
                         <span className="text-2xl font-bold text-navy-900">{formatPrice(service)}</span>
                         <div className="mt-0.5 text-xs text-slate-400">
-                          {service.materialsDepositPct > 0
-                            ? `${Math.round(service.materialsDepositPct * 100)}% materials deposit upfront`
-                            : 'No deposit required'}
+                          {service.unit} · paid in full when you book
                         </div>
                       </div>
                       <Link
@@ -97,11 +95,11 @@ export default function ServicesPage() {
         <div className="mt-16 rounded-2xl bg-slate-100 p-6 text-sm text-slate-600">
           <h3 className="font-semibold text-slate-800 mb-2">Pricing Notes</h3>
           <ul className="space-y-1 list-disc pl-5">
-            <li>All prices are in AUD including GST.</li>
+            <li>All prices are in AUD. No GST is charged.</li>
             <li>Prices are indicative — your final fixed quote will be confirmed before any work starts.</li>
             <li>Materials (cable, fittings, switchgear) are additional unless specified.</li>
             <li>After-hours and weekend rates may apply outside standard hours.</li>
-            <li>A Certificate of Compliance is issued for all licenced electrical work at no extra cost.</li>
+            <li>A Certificate of Electrical Safety is issued where the job calls for one.</li>
             <li>Minimum 2-hour call-out applies for all bookings.</li>
           </ul>
         </div>

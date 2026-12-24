@@ -20,12 +20,12 @@ const STATUS_TRANSITIONS: Partial<Record<BookingStatus, { to: BookingStatus; lab
     { to: 'awaiting_approval', label: 'Mark Job Complete (Request Approval)', icon: ThumbsUp, color: 'bg-orange-500 text-white' },
   ],
   awaiting_approval: [
-    { to: 'completed', label: 'Release Payment (Customer Approved)', icon: DollarSign, color: 'bg-green-600 text-white' },
+    { to: 'completed', label: 'Mark Completed (Customer Approved)', icon: DollarSign, color: 'bg-green-600 text-white' },
     { to: 'disputed', label: 'Mark as Disputed', icon: AlertCircle, color: 'bg-red-100 text-red-700' },
   ],
   disputed: [
-    { to: 'completed', label: 'Resolve — Release Payment', icon: CheckCircle2, color: 'bg-green-600 text-white' },
-    { to: 'cancelled', label: 'Cancel & Refund', icon: XCircle, color: 'bg-red-100 text-red-700' },
+    { to: 'completed', label: 'Resolve and Mark Completed', icon: CheckCircle2, color: 'bg-green-600 text-white' },
+    { to: 'cancelled', label: 'Cancel (refund in Stripe)', icon: XCircle, color: 'bg-red-100 text-red-700' },
   ],
 };
 
@@ -102,11 +102,11 @@ function BookingCard({ booking, onStatusChange }: { booking: Booking; onStatusCh
             <div className="space-y-2">
               <div className="rounded-lg bg-slate-50 p-3 space-y-1.5 text-sm">
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Materials deposit</span>
+                  <span className="text-slate-500">Materials</span>
                   <span className="font-medium text-amber-700">{formatCurrency(booking.materials_deposit)}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Labour (escrow)</span>
+                  <span className="text-slate-500">Labour</span>
                   <span className="font-medium text-blue-700">{formatCurrency(booking.labour_balance)}</span>
                 </div>
                 <div className="flex justify-between font-semibold border-t border-slate-200 pt-1.5">

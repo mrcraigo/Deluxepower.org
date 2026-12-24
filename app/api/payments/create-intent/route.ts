@@ -24,13 +24,12 @@ export async function POST(req: NextRequest) {
     }
 
     // Create a single PaymentIntent for the full amount.
-    // The escrow model is enforced at the application layer:
-    // funds are only released when admin marks job complete + customer approves.
+    // Stripe captures it straight away; nothing is held back until the job is done.
     const paymentIntent = await stripe.paymentIntents.create({
       amount: formatAmountForStripe(booking.quote_total),
       currency: 'aud',
       customer: stripeCustomerId,
-      description: `DeluxePower - ${booking.service_name} - ${booking.id}`,
+      description: `Craig McMillan - ${booking.service_name} - ${booking.id}`,
       metadata: {
         bookingId: booking.id,
         serviceId: booking.service_id,
@@ -41,7 +40,7 @@ export async function POST(req: NextRequest) {
         suburb: booking.suburb,
       },
       receipt_email: booking.customer_email,
-      statement_descriptor_suffix: 'DELUXEPOWER',
+      statement_descriptor_suffix: 'C MCMILLAN',
     });
 
     await updateBookingPayment(booking.id, paymentIntent.id, stripeCustomerId);

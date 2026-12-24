@@ -1,11 +1,11 @@
-export const metadata = { title: 'Privacy Policy | DeluxePower Electrical' };
+export const metadata = { title: 'Privacy Policy | Craig McMillan, Electrician' };
 
 export default function PrivacyPage() {
   return (
     <div className="py-12">
       <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
         <h1 className="section-heading">Privacy Policy</h1>
-        <p className="mt-2 text-slate-500">Last updated: {new Date().toLocaleDateString('en-AU')}</p>
+        <p className="mt-2 text-slate-500">Last updated: 25 December 2026</p>
         <div className="mt-8 prose prose-slate max-w-none space-y-6 text-sm text-slate-600 leading-relaxed">
           <section>
             <h2 className="text-lg font-semibold text-navy-900">Information We Collect</h2>
@@ -26,7 +26,7 @@ export default function PrivacyPage() {
           </section>
           <section>
             <h2 className="text-lg font-semibold text-navy-900">Contact</h2>
-            <p>Privacy questions: <a href="mailto:bookings@deluxepower.org" className="text-navy-700 hover:underline">bookings@deluxepower.org</a></p>
+            <p>Privacy questions: <a href="mailto:craigmcmillan@deluxepower.org" className="text-navy-700 hover:underline">craigmcmillan@deluxepower.org</a></p>
           </section>
         </div>
       </div>

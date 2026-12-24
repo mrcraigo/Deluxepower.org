@@ -24,9 +24,9 @@ export default function Header() {
             <Zap className="h-5 w-5 text-electric-400" fill="currentColor" />
           </div>
           <div>
-            <span className="block text-base font-bold leading-none text-navy-900">DeluxePower</span>
+            <span className="block text-base font-bold leading-none text-navy-900">{BUSINESS_INFO.name}</span>
             <span className="block text-[10px] font-medium uppercase tracking-wider text-slate-500">
-              Electrical · Canberra
+              Electrician · Canberra
             </span>
           </div>
         </Link>
