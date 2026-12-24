@@ -452,3 +452,14 @@ export function formatPrice(service: Service): string {
   }
   return `$${service.priceMin} – $${service.priceMax}`;
 }
+
+// Price charged at booking: the middle of the range, or the hourly rate for the minimum hours.
+export function quoteFor(service: Service) {
+  const quoteTotal = Math.round(
+    service.priceMax
+      ? (service.priceMin + service.priceMax) / 2
+      : service.priceMin * (service.duration || 2),
+  );
+  const materialsDeposit = Math.round(quoteTotal * service.materialsDepositPct);
+  return { quoteTotal, materialsDeposit, labourBalance: quoteTotal - materialsDeposit };
+}

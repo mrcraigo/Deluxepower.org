@@ -4,7 +4,7 @@ import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowRight, ArrowLeft, MapPin, User, Phone, Mail, FileText, CheckCircle2, Info } from 'lucide-react';
 import BookingCalendar from '@/components/BookingCalendar';
-import { SERVICES, ACT_SUBURBS, type Service } from '@/lib/data';
+import { SERVICES, quoteFor, ACT_SUBURBS, type Service } from '@/lib/data';
 import { formatCurrency, formatDate, formatTime } from '@/lib/utils';
 
 function BookingForm() {
@@ -37,16 +37,11 @@ function BookingForm() {
 
   useEffect(() => {
     if (selectedService) {
-      const mid = selectedService.priceMax
-        ? (selectedService.priceMin + selectedService.priceMax) / 2
-        : selectedService.priceMin * (selectedService.duration || 2);
-      setEstimate(Math.round(mid));
+      setEstimate(quoteFor(selectedService).quoteTotal);
     }
   }, [selectedService]);
 
-  const materialsDeposit = selectedService
-    ? Math.round(estimate * selectedService.materialsDepositPct)
-    : 0;
+  const materialsDeposit = selectedService ? quoteFor(selectedService).materialsDeposit : 0;
   const labourBalance = estimate - materialsDeposit;
 
   function handleField(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) {
@@ -70,7 +65,6 @@ function BookingForm() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           serviceId: selectedService.id,
-          serviceName: selectedService.name,
           customerName: form.name,
           customerEmail: form.email,
           customerPhone: form.phone,
@@ -79,9 +73,6 @@ function BookingForm() {
           date: selectedDate,
           timeSlot: selectedTime,
           notes: form.notes,
-          quoteTotal: estimate,
-          materialsDeposit,
-          labourBalance,
         }),
       });
       if (!res.ok) throw new Error('Booking failed');

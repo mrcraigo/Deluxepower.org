@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import {
   Lock, Calendar, Clock, MapPin, Phone, Mail, DollarSign,
   CheckCircle2, PlayCircle, ThumbsUp, AlertCircle, XCircle,
@@ -8,8 +8,6 @@ import {
 } from 'lucide-react';
 import { formatDate, formatTime, formatCurrency, statusLabel, statusColor } from '@/lib/utils';
 import type { Booking, BookingStatus } from '@/lib/bookings';
-
-const PIN = process.env.NEXT_PUBLIC_ADMIN_PIN ?? '1234';
 
 const STATUS_TRANSITIONS: Partial<Record<BookingStatus, { to: BookingStatus; label: string; icon: React.ElementType; color: string }[]>> = {
   confirmed: [
@@ -29,21 +27,27 @@ const STATUS_TRANSITIONS: Partial<Record<BookingStatus, { to: BookingStatus; lab
   ],
 };
 
-function BookingCard({ booking, onStatusChange }: { booking: Booking; onStatusChange: () => void }) {
+function BookingCard({ booking, password, onStatusChange }: { booking: Booking; password: string; onStatusChange: () => void }) {
   const [expanded, setExpanded] = useState(false);
   const [loading, setLoading] = useState(false);
   const [note, setNote] = useState('');
+  const [error, setError] = useState('');
 
   const transitions = STATUS_TRANSITIONS[booking.status] ?? [];
 
   async function changeStatus(to: BookingStatus) {
     setLoading(true);
-    await fetch('/api/bookings/status', {
+    const res = await fetch('/api/bookings/status', {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'x-admin-password': password },
       body: JSON.stringify({ id: booking.id, status: to, note }),
     });
     setLoading(false);
+    if (!res.ok) {
+      setError('Could not update this booking.');
+      return;
+    }
+    setError('');
     setNote('');
     onStatusChange();
   }
@@ -171,35 +175,38 @@ function BookingCard({ booking, onStatusChange }: { booking: Booking; onStatusCh
 
 export default function DashboardPage() {
   const [authed, setAuthed] = useState(false);
-  const [pin, setPin] = useState('');
-  const [pinError, setPinError] = useState('');
+  const [password, setPassword] = useState('');
+  const [loginError, setLoginError] = useState('');
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [filter, setFilter] = useState<BookingStatus | 'all'>('all');
   const [loading, setLoading] = useState(false);
 
   function handleLogin(e: React.FormEvent) {
     e.preventDefault();
-    if (pin === PIN) {
-      setAuthed(true);
-      loadBookings();
-    } else {
-      setPinError('Incorrect PIN');
+    loadBookings();
+  }
+
+  async function loadBookings() {
+    setLoading(true);
+    setLoginError('');
+    try {
+      const res = await fetch('/api/bookings', { headers: { 'x-admin-password': password } });
+      if (res.status === 401) {
+        setAuthed(false);
+        setLoginError('Incorrect password');
+      } else if (!res.ok) {
+        setLoginError('Could not load bookings. Please try again.');
+      } else {
+        const data = await res.json();
+        setBookings(data.bookings ?? []);
+        setAuthed(true);
+      }
+    } catch {
+      setLoginError('Could not load bookings. Please try again.');
+    } finally {
+      setLoading(false);
     }
   }
-
-  function loadBookings() {
-    setLoading(true);
-    fetch('/api/bookings')
-      .then((r) => r.json())
-      .then((data) => { setBookings(data.bookings ?? []); setLoading(false); })
-      .catch(() => setLoading(false));
-  }
-
-  // Auto-load when authenticated
-  useEffect(() => {
-    if (authed) loadBookings();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [authed]);
 
   const filtered = filter === 'all' ? bookings : bookings.filter((b) => b.status === filter);
 
@@ -219,25 +226,23 @@ export default function DashboardPage() {
               </div>
             </div>
             <h1 className="text-2xl font-bold text-navy-900">Admin Dashboard</h1>
-            <p className="text-sm text-slate-500 mt-1">Enter your PIN to continue</p>
+            <p className="text-sm text-slate-500 mt-1">Enter your password to continue</p>
           </div>
           <form onSubmit={handleLogin} className="card space-y-4">
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">
-                <Lock className="mr-1 inline h-3.5 w-3.5" />Admin PIN
+                <Lock className="mr-1 inline h-3.5 w-3.5" />Admin Password
               </label>
               <input
                 type="password"
-                value={pin}
-                onChange={(e) => { setPin(e.target.value); setPinError(''); }}
-                placeholder="••••"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-center text-2xl tracking-widest focus:border-navy-500 focus:outline-none"
-                maxLength={8}
+                value={password}
+                onChange={(e) => { setPassword(e.target.value); setLoginError(''); }}
+                className="w-full rounded-lg border border-slate-300 px-3 py-2.5 focus:border-navy-500 focus:outline-none"
                 autoFocus
               />
-              {pinError && <p className="mt-1 text-sm text-red-600">{pinError}</p>}
+              {loginError && <p className="mt-1 text-sm text-red-600">{loginError}</p>}
             </div>
-            <button type="submit" className="btn-primary w-full py-3">
+            <button type="submit" disabled={loading} className="btn-primary w-full py-3">
               <Lock className="h-4 w-4" /> Login
             </button>
           </form>
@@ -263,6 +268,8 @@ export default function DashboardPage() {
             Refresh
           </button>
         </div>
+
+        {loginError && <p className="mb-4 text-sm text-red-600">{loginError}</p>}
 
         {/* Summary stats */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 mb-6">
@@ -317,7 +324,7 @@ export default function DashboardPage() {
             {filtered
               .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
               .map((b) => (
-                <BookingCard key={b.id} booking={b} onStatusChange={loadBookings} />
+                <BookingCard key={b.id} booking={b} password={password} onStatusChange={loadBookings} />
               ))}
           </div>
         )}

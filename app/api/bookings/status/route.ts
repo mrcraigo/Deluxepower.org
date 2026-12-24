@@ -1,14 +1,23 @@
 export const dynamic = 'force-dynamic';
 import { NextRequest, NextResponse } from 'next/server';
+import { isAdmin } from '@/lib/admin-auth';
 import { updateBookingStatus, type BookingStatus } from '@/lib/bookings';
 
+const STATUSES: BookingStatus[] = [
+  'pending_payment', 'confirmed', 'in_progress', 'awaiting_approval', 'completed', 'disputed', 'cancelled',
+];
+
 export async function PUT(req: NextRequest) {
+  if (!isAdmin(req)) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 });
   try {
     const { id, status, note } = await req.json();
     if (!id || !status) {
       return NextResponse.json({ error: 'id and status required' }, { status: 400 });
     }
-    const booking = await updateBookingStatus(id, status as BookingStatus, note);
+    if (!STATUSES.includes(status)) {
+      return NextResponse.json({ error: 'Unknown status' }, { status: 400 });
+    }
+    const booking = await updateBookingStatus(id, status, note);
     if (!booking) return NextResponse.json({ error: 'Not found' }, { status: 404 });
 
     // If releasing payment (status = completed), trigger Stripe capture
