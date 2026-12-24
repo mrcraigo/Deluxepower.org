@@ -4,13 +4,13 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 
 export const metadata: Metadata = {
-  title: 'DeluxePower Electrical | Canberra & ACT Electrician',
+  title: 'Craig McMillan | Licensed Canberra Electrician',
   description:
-    'Book a licensed Canberra electrician online. Transparent pricing, secure escrow payments — you only pay when the job is done to your satisfaction.',
+    'Book a licensed Canberra electrician online. Craig McMillan, Lic 199811541. Indicative prices up front and card payment through Stripe.',
   keywords: 'electrician Canberra, ACT electrician, electrical services Canberra, book electrician online',
   openGraph: {
-    title: 'DeluxePower Electrical | Canberra & ACT',
-    description: 'Book a licensed Canberra electrician online with secure escrow payments.',
+    title: 'Craig McMillan | Licensed Canberra Electrician',
+    description: 'Book a licensed Canberra electrician online. Craig McMillan, Lic 199811541.',
     type: 'website',
   },
 };

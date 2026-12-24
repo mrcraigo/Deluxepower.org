@@ -20,7 +20,7 @@ export interface Service {
   priceMax?: number;
   unit: string;
   duration: number; // minimum hours for booking block
-  materialsDepositPct: number; // % of quote charged upfront for materials
+  materialsDepositPct: number; // materials share of the quote
   popular?: boolean;
   emergency?: boolean;
 }
@@ -34,7 +34,7 @@ export const SERVICES: Service[] = [
     details: [
       'New circuit or extension from existing',
       'All wall patching included',
-      'Tested and certified',
+      'Tested on completion',
     ],
     category: 'powerpoints',
     priceType: 'range',
@@ -214,8 +214,7 @@ export const SERVICES: Service[] = [
     details: [
       'Remove old fuse-wire board',
       'Install modern MCBs and RCDs',
-      'Energex/Evoenergy approved',
-      'Certificate of Compliance issued',
+      'Certificate of Electrical Safety issued',
     ],
     category: 'switchboard',
     priceType: 'range',
@@ -377,12 +376,11 @@ export const SERVICES: Service[] = [
   {
     id: 'emergency-callout',
     name: 'Emergency After-Hours Callout',
-    description: '24/7 emergency electrical response for Canberra/ACT. Call-out fee plus hourly rate.',
+    description: 'After-hours electrical callouts in Canberra/ACT, subject to availability. Call-out fee plus hourly rate.',
     details: [
       '$260 call-out fee',
       '$195/hr after hours rate',
-      'Available 24/7',
-      'ACT-wide coverage',
+      'Ring first to check availability',
     ],
     category: 'emergency',
     priceType: 'range',
@@ -421,22 +419,20 @@ export const ACT_SUBURBS = [
   'Manuka', 'Narrabundah', 'Red Hill', 'Symonston',
   'Molonglo', 'Denman Prospect', 'Coombs', 'Whitlam',
   'Fyshwick', 'Hume', 'Pialligo',
-  'Queanbeyan', 'Jerrabomberra',
 ];
 
 export const BUSINESS_INFO = {
-  name: 'DeluxePower Electrical',
-  abn: 'XX XXX XXX XXX',
-  license: 'ACT Electrical Contractor Licence #EC XXXXX',
-  phone: '(02) 6100 XXXX',
-  email: 'bookings@deluxepower.org',
-  address: 'Canberra, ACT 2600',
+  name: 'Craig McMillan',
+  abn: '13 367 497 715',
+  license: 'Craig McMillan, Lic 199811541',
+  phone: '0424 313 427',
+  email: 'craigmcmillan@deluxepower.org',
+  address: 'Latham, ACT 2615',
   hours: {
     weekday: '7:00 AM – 5:30 PM',
     saturday: '8:00 AM – 2:00 PM',
-    emergency: '24/7',
   },
-  serviceArea: 'All of ACT and surrounding NSW including Queanbeyan',
+  serviceArea: 'Canberra and the ACT',
 };
 
 export function getServiceById(id: string): Service | undefined {
@@ -455,4 +451,15 @@ export function formatPrice(service: Service): string {
     return `$${service.priceMin}`;
   }
   return `$${service.priceMin} – $${service.priceMax}`;
+}
+
+// Price charged at booking: the middle of the range, or the hourly rate for the minimum hours.
+export function quoteFor(service: Service) {
+  const quoteTotal = Math.round(
+    service.priceMax
+      ? (service.priceMin + service.priceMax) / 2
+      : service.priceMin * (service.duration || 2),
+  );
+  const materialsDeposit = Math.round(quoteTotal * service.materialsDepositPct);
+  return { quoteTotal, materialsDeposit, labourBalance: quoteTotal - materialsDeposit };
 }

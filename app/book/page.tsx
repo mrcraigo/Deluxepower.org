@@ -4,7 +4,7 @@ import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowRight, ArrowLeft, MapPin, User, Phone, Mail, FileText, CheckCircle2, Info } from 'lucide-react';
 import BookingCalendar from '@/components/BookingCalendar';
-import { SERVICES, ACT_SUBURBS, type Service } from '@/lib/data';
+import { SERVICES, quoteFor, ACT_SUBURBS, type Service } from '@/lib/data';
 import { formatCurrency, formatDate, formatTime } from '@/lib/utils';
 
 function BookingForm() {
@@ -37,16 +37,11 @@ function BookingForm() {
 
   useEffect(() => {
     if (selectedService) {
-      const mid = selectedService.priceMax
-        ? (selectedService.priceMin + selectedService.priceMax) / 2
-        : selectedService.priceMin * (selectedService.duration || 2);
-      setEstimate(Math.round(mid));
+      setEstimate(quoteFor(selectedService).quoteTotal);
     }
   }, [selectedService]);
 
-  const materialsDeposit = selectedService
-    ? Math.round(estimate * selectedService.materialsDepositPct)
-    : 0;
+  const materialsDeposit = selectedService ? quoteFor(selectedService).materialsDeposit : 0;
   const labourBalance = estimate - materialsDeposit;
 
   function handleField(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) {
@@ -70,7 +65,6 @@ function BookingForm() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           serviceId: selectedService.id,
-          serviceName: selectedService.name,
           customerName: form.name,
           customerEmail: form.email,
           customerPhone: form.phone,
@@ -79,9 +73,6 @@ function BookingForm() {
           date: selectedDate,
           timeSlot: selectedTime,
           notes: form.notes,
-          quoteTotal: estimate,
-          materialsDeposit,
-          labourBalance,
         }),
       });
       if (!res.ok) throw new Error('Booking failed');
@@ -319,11 +310,11 @@ function BookingForm() {
                       <span className="font-semibold text-slate-800">{formatCurrency(estimate)}</span>
                     </div>
                     <div className="flex justify-between rounded-lg bg-amber-50 px-3 py-2 text-sm">
-                      <span className="text-amber-800">Materials deposit (charged now)</span>
+                      <span className="text-amber-800">Materials</span>
                       <span className="font-bold text-amber-900">{formatCurrency(materialsDeposit)}</span>
                     </div>
                     <div className="flex justify-between rounded-lg bg-blue-50 px-3 py-2 text-sm">
-                      <span className="text-blue-800">🔒 Labour balance (held in escrow)</span>
+                      <span className="text-blue-800">Labour</span>
                       <span className="font-bold text-blue-900">{formatCurrency(labourBalance)}</span>
                     </div>
                     <div className="flex justify-between border-t border-slate-200 pt-2 text-sm font-semibold">
@@ -381,19 +372,16 @@ function BookingForm() {
                         <div className="text-xs font-medium uppercase tracking-wider text-slate-400">Indicative Quote</div>
                         <div className="mt-1 text-xl font-bold text-navy-900">{formatCurrency(estimate)}</div>
                       </div>
-                      {materialsDeposit > 0 && (
-                        <div className="rounded-lg bg-amber-50 p-2.5 text-xs text-amber-800">
-                          <strong>Deposit due now:</strong> {formatCurrency(materialsDeposit)}<br />
-                          <strong>Escrow held:</strong> {formatCurrency(labourBalance)}
-                        </div>
-                      )}
+                      <div className="rounded-lg bg-amber-50 p-2.5 text-xs text-amber-800">
+                        <strong>Charged when you book:</strong> {formatCurrency(estimate)}
+                      </div>
                     </>
                   )}
                 </div>
                 <div className="mt-4 space-y-1.5 text-xs text-slate-500">
-                  <div className="flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5 text-green-500" />Licensed ACT Electrician</div>
-                  <div className="flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5 text-green-500" />Certificate of Compliance included</div>
-                  <div className="flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5 text-green-500" />Secure escrow payment</div>
+                  <div className="flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5 text-green-500" />Craig McMillan, Lic 199811541</div>
+                  <div className="flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5 text-green-500" />Certificate of Electrical Safety where required</div>
+                  <div className="flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5 text-green-500" />Card payment through Stripe</div>
                 </div>
               </div>
             )}

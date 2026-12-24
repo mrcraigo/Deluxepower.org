@@ -3,7 +3,7 @@
 import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { CheckCircle2, Calendar, Phone, Mail, MapPin, Clock, Lock, ArrowRight } from 'lucide-react';
+import { CheckCircle2, Calendar, Phone, Mail, MapPin, Clock, ArrowRight } from 'lucide-react';
 import { formatDate, formatTime, formatCurrency } from '@/lib/utils';
 import type { Booking } from '@/lib/bookings';
 import { BUSINESS_INFO } from '@/lib/data';
@@ -61,18 +61,18 @@ function ConfirmationContent() {
             </div>
             <div className="flex items-center gap-2 text-slate-700">
               <Mail className="h-4 w-4 text-electric-500 shrink-0" />
-              Confirmation sent to {booking.customer_email}
+              Your email: {booking.customer_email}
             </div>
           </div>
 
           <div className="mt-5 rounded-xl bg-slate-50 p-4">
             <div className="text-sm space-y-2">
               <div className="flex justify-between">
-                <span className="text-slate-500">Materials deposit paid</span>
+                <span className="text-slate-500">Materials</span>
                 <span className="font-semibold text-slate-800">{formatCurrency(booking.materials_deposit)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500 flex items-center gap-1"><Lock className="h-3.5 w-3.5" /> Labour balance (escrow)</span>
+                <span className="text-slate-500">Labour</span>
                 <span className="font-semibold text-slate-800">{formatCurrency(booking.labour_balance)}</span>
               </div>
               <div className="flex justify-between border-t border-slate-200 pt-2 font-semibold">
@@ -88,10 +88,10 @@ function ConfirmationContent() {
           <h2 className="font-semibold text-navy-900 mb-3">What Happens Next</h2>
           <ol className="space-y-3">
             {[
-              { icon: Mail, text: 'You\'ll receive a confirmation email with all booking details.' },
+              { icon: Mail, text: 'Keep your booking reference. Stripe handles your payment receipt.' },
               { icon: Phone, text: `We'll call you at ${booking.customer_phone} to confirm any specific requirements.` },
               { icon: Clock, text: `Your electrician will arrive on ${formatDate(booking.scheduled_date)} at ${formatTime(booking.scheduled_time)}.` },
-              { icon: CheckCircle2, text: 'After the job is done, you\'ll receive an email to approve the work and release payment.' },
+              { icon: CheckCircle2, text: 'After the job, look over the work and call if anything isn\'t right.' },
             ].map(({ icon: Icon, text }, i) => (
               <li key={i} className="flex items-start gap-3 text-sm text-slate-600">
                 <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-navy-900 text-white text-xs font-bold">

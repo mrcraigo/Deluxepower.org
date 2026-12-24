@@ -181,7 +181,7 @@ function PaymentContent() {
         </div>
         <h1 className="section-heading">Secure Payment</h1>
         <p className="mt-2 text-slate-500">
-          Your materials deposit is charged now. The labour balance is held in escrow until you approve the completed work.
+          The full indicative quote is charged to your card now. Your fixed price is confirmed before work starts.
         </p>
 
         <div className="mt-8 grid gap-6 lg:grid-cols-2">
@@ -218,7 +218,7 @@ function PaymentContent() {
               <div className="space-y-2 text-sm">
                 <div className="flex justify-between rounded-lg bg-amber-50 px-3 py-2.5">
                   <div>
-                    <div className="font-medium text-amber-900">Materials Deposit</div>
+                    <div className="font-medium text-amber-900">Materials</div>
                     <div className="text-xs text-amber-700">Charged today</div>
                   </div>
                   <span className="font-bold text-amber-900">{formatCurrency(booking.materials_deposit)}</span>
@@ -226,9 +226,9 @@ function PaymentContent() {
                 <div className="flex justify-between rounded-lg bg-blue-50 px-3 py-2.5">
                   <div>
                     <div className="font-medium text-blue-900 flex items-center gap-1">
-                      <Lock className="h-3.5 w-3.5" /> Labour Balance
+                      Labour
                     </div>
-                    <div className="text-xs text-blue-700">Held in escrow — released on your approval</div>
+                    <div className="text-xs text-blue-700">Charged today</div>
                   </div>
                   <span className="font-bold text-blue-900">{formatCurrency(booking.labour_balance)}</span>
                 </div>
@@ -241,12 +241,12 @@ function PaymentContent() {
 
             <div className="rounded-xl bg-green-50 p-4 text-sm">
               <h3 className="font-semibold text-green-800 flex items-center gap-1.5 mb-2">
-                <CheckCircle2 className="h-4 w-4" /> Your money is protected
+                <CheckCircle2 className="h-4 w-4" /> About this payment
               </h3>
               <ul className="space-y-1 text-green-700">
-                <li>• Labour funds held until you approve the completed work</li>
-                <li>• 7-day dispute window after job completion</li>
-                <li>• Full refund if job is not completed</li>
+                <li>• Processed by Stripe and paid to Craig McMillan</li>
+                <li>• No GST is charged</li>
+                <li>• Refunds are covered in the terms and conditions</li>
               </ul>
             </div>
           </div>

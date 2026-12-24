@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Zap, Phone, Mail, MapPin, Clock, Shield, Star } from 'lucide-react';
+import { Zap, Phone, Mail, MapPin, Clock, Shield } from 'lucide-react';
 import { BUSINESS_INFO } from '@/lib/data';
 
 export default function Footer() {
@@ -14,21 +14,15 @@ export default function Footer() {
                 <Zap className="h-5 w-5 text-white" fill="currentColor" />
               </div>
               <div>
-                <span className="block text-base font-bold leading-none text-white">DeluxePower</span>
+                <span className="block text-base font-bold leading-none text-white">{BUSINESS_INFO.name}</span>
                 <span className="block text-[10px] font-medium uppercase tracking-wider text-slate-400">
-                  Electrical · Canberra
+                  Electrician · Canberra
                 </span>
               </div>
             </div>
             <p className="mt-4 text-sm leading-relaxed text-slate-400">
-              Licensed Canberra electrician serving all of ACT and surrounding NSW. Book online, pay safely, get the job done right.
+              Licensed Canberra electrician based in Latham. Book online and pay by card through Stripe.
             </p>
-            <div className="mt-4 flex items-center gap-1">
-              {[...Array(5)].map((_, i) => (
-                <Star key={i} className="h-4 w-4 fill-electric-400 text-electric-400" />
-              ))}
-              <span className="ml-1 text-sm text-slate-400">5.0 on Google</span>
-            </div>
           </div>
 
           {/* Services */}
@@ -43,7 +37,7 @@ export default function Footer() {
                 ['EV Charger Installation', '/services#ev-charging'],
                 ['Solar & Battery Wiring', '/services#solar'],
                 ['Data & Network Points', '/services#data'],
-                ['Emergency Callout', '/services#emergency'],
+                ['After-Hours Callout', '/services#emergency'],
               ].map(([label, href]) => (
                 <li key={href}>
                   <Link href={href} className="text-slate-400 transition hover:text-white">
@@ -64,8 +58,6 @@ export default function Footer() {
                 'Inner North & Inner South',
                 'Molonglo Valley',
                 'Fyshwick & Hume',
-                'Queanbeyan & Jerrabomberra',
-                'All of ACT',
               ].map((area) => (
                 <li key={area} className="flex items-center gap-1.5">
                   <span className="h-1 w-1 rounded-full bg-electric-500" />
@@ -100,7 +92,6 @@ export default function Footer() {
                 <div>
                   <div>Mon–Fri: {BUSINESS_INFO.hours.weekday}</div>
                   <div>Saturday: {BUSINESS_INFO.hours.saturday}</div>
-                  <div className="text-electric-400">Emergency: {BUSINESS_INFO.hours.emergency}</div>
                 </div>
               </li>
             </ul>
@@ -112,7 +103,7 @@ export default function Footer() {
         </div>
 
         <div className="mt-10 border-t border-white/10 pt-8 text-center text-xs text-slate-500">
-          <p>© {new Date().getFullYear()} DeluxePower Electrical. All rights reserved. ABN: {BUSINESS_INFO.abn}</p>
+          <p>© {new Date().getFullYear()} {BUSINESS_INFO.name}. All rights reserved. ABN: {BUSINESS_INFO.abn}</p>
           <p className="mt-1">
             <Link href="/privacy" className="hover:text-slate-300">Privacy Policy</Link>
             {' · '}
