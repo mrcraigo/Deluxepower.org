@@ -1,0 +1,5 @@
+{
+  "name": "deluxe-power-site", "version": "1.0.0", "private": true, "type": "module",
+  "scripts": { "test": "node test/e2e.mjs", "deploy": "node deploy.mjs", "dev": "wrangler dev --local --var SETUP_CODE:letmein" },
+  "devDependencies": { "wrangler": "^4.176.2" }
+}
