@@ -50,15 +50,18 @@ try {
   assert.match((await req(link)).t, /Booking received/); assert.equal((await req(link, null, { anon: true })).s, 404); assert.equal((await req('/job/' + 'a'.repeat(48))).s, 404); ok('job page works by private link only');
 
   let id = (await desk('jobs'))[0].id;
-  await desk(`jobs/${id}/status`, { to: 'confirmed' }); await desk(`jobs/${id}/payment`, { cents: 10000, method: 'cash' }); await desk(`jobs/${id}/status`, { to: 'done' });
+  await desk('settings', { business: { bank_name: 'Example', bank_bsb: '000-000', bank_acc: '12345678' } });
+  await desk(`jobs/${id}/status`, { to: 'confirmed' });
+  r = await req(link); assert.match(r.t, /Please pay the \$145\.50 deposit/); assert.match(r.t, /account 12345678/); assert.match((await desk('messages'))[0].body, /\$145\.50 deposit/); ok('without card payments, a confirmed customer is told how to pay the deposit');
+  await desk(`jobs/${id}/payment`, { cents: 10000, method: 'cash' }); await desk(`jobs/${id}/status`, { to: 'done' });
   let j = await desk('jobs/' + id); assert.equal(j.owing_cents, 38500); assert.equal(j.status, 'done');
-  r = await req(link); assert.match(r.t, /Invoice DP-/); assert.doesNotMatch(r.t, /Tax invoice/); assert.match(r.t, /No GST has been charged/); assert.match(r.t, /<b>Craig McMillan<\/b>/); assert.doesNotMatch(r.t, /Deluxe Power/); assert.ok((await desk('messages')).every((m) => !/Deluxe Power/.test(m.body))); ok('finished job turns into an invoice with no GST');
+  r = await req(link); assert.match(r.t, /Invoice DP-/); assert.match(r.t, /\d{1,2} \w+ 20\d\d<\/div>/); assert.doesNotMatch(r.t, /Please pay the/); assert.doesNotMatch(r.t, /Tax invoice/); assert.match(r.t, /No GST has been charged/); assert.match(r.t, /<b>Craig McMillan<\/b>/); assert.doesNotMatch(r.t, /Deluxe Power/); assert.ok((await desk('messages')).every((m) => !/Deluxe Power/.test(m.body))); ok('finished job turns into an invoice with no GST');
   await desk(`jobs/${id}/payment`, { cents: 38500, method: 'bank transfer' }); assert.equal((await desk('jobs/' + id)).status, 'paid');
   await desk(`jobs/${id}/payment`, { cents: -5000, method: 'cash' }); j = await desk('jobs/' + id); assert.equal(j.status, 'done'); assert.equal(j.owing_cents, 5000); ok('payments and refunds balance');
 
   await req('/api/enquiry', { name: '<script>alert(1)</script>', phone: '0400000000', message: 'hello' });
-  id = (await desk('jobs', { name: '<img src=x onerror=1>', phone: '0400000001', items: [{ name: '<b>x</b>', qty: 2, unit_cents: 5000 }], status: 'quoted', dur_min: 60 })).id;
-  j = await desk('jobs/' + id); r = await req('/job/' + j.token); assert.doesNotMatch(r.t, /<img src=x|<b>x<\/b>/); ok('nasty text is made harmless');
+  id = (await desk('jobs', { name: '<img src=x onerror=1>', phone: '0400000001', items: [{ name: '<b>x</b>', qty: 2, unit_cents: 5000 }], notes: 'Power off <i>two hours</i>', status: 'quoted', dur_min: 60 })).id;
+  j = await desk('jobs/' + id); r = await req('/job/' + j.token); assert.doesNotMatch(r.t, /<img src=x|<b>x<\/b>/); assert.match(r.t, /Power off &lt;i&gt;two hours/); ok('nasty text is made harmless, and quote notes reach the customer');
   assert.equal((await req(`/job/${j.token}/accept`, {})).s, 200); assert.equal((await desk('jobs/' + id)).status, 'requested'); assert.equal((await req(`/job/${j.token}/accept`, {})).s, 400); ok('customer can accept a quote once');
   const c = (await desk('customers')).find((x) => x.name === who.name); assert.equal(c.jobs, 1); assert.equal(c.suburb, 'Latham'); ok('customer profile is made from the booking');
   await stop();
