@@ -149,8 +149,12 @@ export async function recordPayment(env, s, origin, id, { kind, method, cents, s
   }
 }
 const when = (j) => (j.date ? `${niceDate(j.date)} at ${niceTime(j.start_min)}` : 'a day we’ll settle between us');
+const depositLine = (env, s, j) => {
+  const d = due(j);
+  return d?.kind === 'deposit' && j.status === 'confirmed' && (cardsOn(env) || s.business.bank_acc) ? `\n\nPlease pay the ${money(d.cents)} deposit to lock in your day. ${cardsOn(env) ? 'You can pay by card' : 'The bank details are'} on your booking page.` : '';
+};
 const confirmMsg = (env, s, origin, j) => tellCustomer(env, s, j, 'confirm', `You’re booked in: ${j.ref}`,
-  `You’re booked in for ${when(j)}, at ${[j.address, j.suburb].filter(Boolean).join(', ') || 'your place'}.\n\nThe total is ${money(j.total_cents)}${j.paid_cents > 0 ? `, less the ${money(j.paid_cents)} you’ve paid` : ''}. Your booking, invoice and payments are all here:\n${origin}/job/${j.token}`);
+  `You’re booked in for ${when(j)}, at ${[j.address, j.suburb].filter(Boolean).join(', ') || 'your place'}.\n\nThe total is ${money(j.total_cents)}${j.paid_cents > 0 ? `, less the ${money(j.paid_cents)} you’ve paid` : ''}.${depositLine(env, s, j)} Your booking, invoice and payments are all here:\n${origin}/job/${j.token}`);
 
 const MOVES = { quoted: ['confirmed', 'cancelled'], held: ['confirmed', 'cancelled'], requested: ['confirmed', 'cancelled'], confirmed: ['done', 'cancelled'], done: ['confirmed'], paid: [], cancelled: ['requested'] };
 export async function setStatus(env, s, origin, id, to) {
@@ -160,7 +164,7 @@ export async function setStatus(env, s, origin, id, to) {
   if (['confirmed', 'requested'].includes(to) && j.status !== 'done') await checkFree(db, j.date, j.start_min, j.dur_min, id);
   const final = to === 'done' && j.owing_cents <= 0 ? 'paid' : to;
   await db.batch([db.prepare('UPDATE jobs SET status=?, hold_until=NULL, done_at=? WHERE id=?').bind(final, to === 'done' ? now() : null, id), event(db, id, `Marked ${final}`)]);
-  if (to === 'confirmed' && j.status !== 'done') await confirmMsg(env, s, origin, j);
+  if (to === 'confirmed' && j.status !== 'done') await confirmMsg(env, s, origin, { ...j, status: 'confirmed' });
   if (to === 'done') await tellCustomer(env, s, j, 'done', `All finished: ${j.ref}`, j.owing_cents > 0
     ? `The job’s finished. There’s ${money(j.owing_cents)} left to pay, and your invoice is here:\n${origin}/job/${j.token}`
     : `The job’s finished and fully paid. Your invoice is here:\n${origin}/job/${j.token}`);

@@ -1,5 +1,5 @@
 // Every page the public sees. Plain server-rendered HTML.
-import { BRAND, brand, esc, money, niceDate, niceTime, today, addDays } from './lib.js';
+import { BRAND, brand, esc, fullDate, money, niceDate, niceTime, today, addDays } from './lib.js';
 
 const tel = (s) => `tel:${s.business.phone.replace(/[^\d+]/g, '')}`;
 const paras = (t) => esc(t).split(/\n\s*\n/).map((p) => `<p>${p.replace(/\n/g, '<br>')}</p>`).join('');
@@ -34,7 +34,7 @@ export function home(s, { services, zones }, origin) {
     head: `<meta property="og:title" content="${esc(brand(s))}, Canberra electrician">${b.brand_ok ? `<meta property="og:image" content="${esc(origin)}/logo.webp">` : ''}<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`, script: '/site.js',
     body: `<section class="hero"><div class="wrap"><div><h1>${esc(t.headline)}</h1><p>${esc(t.intro)}</p><div class="acts"><a class="btn" href="/book">Book a job</a><a class="btn ghost" href="${tel(s)}">Ring ${esc(b.phone)}</a></div></div>${b.brand_ok ? '<img src="/logo.webp" alt="Deluxe Power logo: a red fist holding a power plug" width="420" height="410" fetchpriority="high">' : ''}</div></section>
 <section class="urgent"><div class="wrap"><p><strong>No power, burning smell or a shock?</strong> Turn it off at the switchboard if you can get to it safely, then <a href="${tel(s)}">ring me</a>. For fire or danger to life, ring 000.</p></div></section>
-${t.show_prices ? `<section id="prices" class="wrap page"><h2>What it costs</h2><p class="lead">${b.gst ? 'Prices include GST.' : 'No GST on top. The price you see is the price you pay.'} Each one is for a normal single-storey house with decent roof access.</p>
+${t.show_prices ? `<section id="prices" class="wrap page"><h2>What it costs</h2><p class="lead">${b.gst ? 'Prices include GST.' : 'No GST on top.'} Travel is extra in some areas, listed below. Each one is for a normal single-storey house with decent roof access.</p>
 <ul class="menu">${services.map((x) => `<li><div><h3>${esc(x.name)}</h3><p>${esc(x.blurb)}</p></div><div class="amt"><b>${priceText(x)}</b>${x.kind === 'fixed' ? `<a href="/book?job=${x.id}">Book<span class="vh"> ${esc(x.name)}</span></a>` : `<a href="#ask" data-ask="${esc(x.name)}">Ask<span class="vh"> about ${esc(x.name)}</span></a>`}</div></li>`).join('')}</ul>
 <h3 class="gap">Travel</h3><ul class="zones">${zones.map((z) => `<li><b>${esc(z.name)}</b><span>${esc(z.areas)}</span><em>${z.fee_cents ? `add ${money(z.fee_cents)}` : 'no charge'}</em></li>`).join('')}</ul></section>` : ''}
 ${t.show_story ? `<section class="story"><div class="wrap narrow"><h2>${esc(t.story_title)}</h2>${paras(t.story)}</div></section>` : ''}
@@ -60,7 +60,7 @@ export function book(s, { services, zones }, cards) {
 <label>Anything I should know? <i>optional</i><textarea name="notes" rows="3" placeholder="Dogs, gate codes, two storeys, where to park"></textarea></label><label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
 <label class="tick"><input type="checkbox" name="agree"><span>I’ve read the <a href="/terms" target="_blank">terms</a> and I’m happy with them.</span></label></fieldset></div>
 <aside class="docket" aria-label="Your job"><h2>Your job</h2><div id="lines"><p>Nothing picked yet.</p></div><p class="err" role="alert"></p><button class="btn" data-cards="${cards ? 1 : 0}">${cards ? 'Pay the deposit' : 'Send the booking'}</button>
-<p class="fine">${cards ? 'You’ll go to Stripe to pay the deposit by card. The day is yours once it’s paid.' : 'I’ll check it and confirm with you. Nothing to pay yet.'}</p></aside></form></div>`,
+<p class="fine">${cards ? 'You’ll go to Stripe to pay the deposit by card. The day is yours once it’s paid.' : `I’ll check it and confirm with you. Nothing to pay yet.${s.booking.deposit_pct ? ' Once it’s confirmed, I’ll ask for the deposit.' : ''}`}</p></aside></form></div>`,
   });
 }
 
@@ -76,17 +76,19 @@ export function job(s, j, { due, cards, lapsed, paidNow }) {
   if (expired) [title, line] = ['This quote has run out', 'It’s more than 30 days old. Ring me and I’ll refresh it.'];
   if (lapsed) [title, line] = ['That time has gone back in the diary', 'I hold a time for 40 minutes while you pay. You can pick another one.'];
   if (paidNow && due && !invoice) [title, line] = ['Payment on its way', 'The bank is telling me now. Refresh this page in a minute to see it confirmed.'];
+  // Without card payments, a confirmed customer still needs a way to pay the deposit.
+  const bank = (invoice && j.owing_cents > 0) || (j.status === 'confirmed' && due && !cards);
   const payable = due && !lapsed && !expired && !paidNow;
   return shell(s, {
     title: `${j.ref} | ${brand(s)}`, script: '/site.js',
     body: `<div class="wrap narrow page"><h1>${title}</h1>${line ? `<p class="lead">${line}</p>` : ''}${j.date && !lapsed && j.status !== 'cancelled' ? `<p class="lead"><strong>${niceDate(j.date)}, ${niceTime(j.start_min)}</strong></p>` : ''}
-<article class="docket paper"><header><div><b>${esc(brand(s))}</b>${b.abn ? `<br>ABN ${esc(b.abn)}` : ''}${b.licence_no ? `<br>Electrician licence ${esc(b.licence_no)}, ${esc(b.licence_name)}` : ''}<br>${esc(b.phone)}</div><div><b>${invoice ? (j.gst ? 'Tax invoice' : 'Invoice') : j.status === 'quoted' ? 'Quote' : 'Booking'} ${esc(j.ref)}</b><br>${niceDate(today(new Date(invoice ? j.done_at || j.created_at : j.created_at)))}</div></header>
+<article class="docket paper"><header><div><b>${esc(brand(s))}</b>${b.abn ? `<br>ABN ${esc(b.abn)}` : ''}${b.licence_no ? `<br>Electrician licence ${esc(b.licence_no)}, ${esc(b.licence_name)}` : ''}<br>${esc(b.phone)}</div><div><b>${invoice ? (j.gst ? 'Tax invoice' : 'Invoice') : j.status === 'quoted' ? 'Quote' : 'Booking'} ${esc(j.ref)}</b><br>${fullDate(today(new Date(invoice ? j.done_at || j.created_at : j.created_at)))}</div></header>
 <p>For ${esc(j.name)}${j.address || j.suburb ? `<br>${esc([j.address, j.suburb].filter(Boolean).join(', '))}` : ''}</p>
 <table><thead><tr><th scope="col">Work</th><th scope="col">Qty</th><th scope="col">Amount</th></tr></thead><tbody>${j.items.map((i) => `<tr><td>${esc(i.name)}</td><td>${i.qty}</td><td>${money(i.qty * i.unit_cents)}</td></tr>`).join('')}</tbody>
 <tfoot><tr class="sum"><th scope="row" colspan="2">Total</th><td>${money(j.total_cents)}</td></tr>${j.gst ? `<tr><th scope="row" colspan="2">GST included</th><td>${money(Math.round(j.total_cents / 11))}</td></tr>` : ''}
-${j.payments.map((p) => `<tr><th scope="row" colspan="2">${p.amount_cents < 0 ? 'Refunded' : 'Paid'} by ${esc(p.method)}, ${niceDate(today(new Date(p.created_at)))}</th><td>${money(-p.amount_cents)}</td></tr>`).join('')}
-${j.payments.length || invoice ? `<tr class="sum"><th scope="row" colspan="2">Left to pay</th><td>${money(Math.max(0, j.owing_cents))}</td></tr>` : j.deposit_cents ? `<tr><th scope="row" colspan="2">Deposit to book</th><td>${money(j.deposit_cents)}</td></tr>` : ''}</tfoot></table>
-${j.gst ? '' : '<p class="fine">No GST has been charged.</p>'}${invoice && j.owing_cents > 0 && b.bank_acc ? `<p>Bank transfer: ${esc(b.bank_name)}, BSB ${esc(b.bank_bsb)}, account ${esc(b.bank_acc)}. Use ${esc(j.ref)} as the reference.</p>` : ''}</article>
+${j.payments.map((p) => `<tr><th scope="row" colspan="2">${p.amount_cents < 0 ? 'Refunded' : 'Paid'} by ${esc(p.method)}, ${fullDate(today(new Date(p.created_at)))}</th><td>${money(-p.amount_cents)}</td></tr>`).join('')}
+${j.payments.length || invoice ? `<tr class="sum"><th scope="row" colspan="2">Left to pay</th><td>${money(Math.max(0, j.owing_cents))}</td></tr>` : j.deposit_cents ? `<tr><th scope="row" colspan="2">Deposit to book</th><td>${money(j.deposit_cents)}</td></tr>` : ''}</tfoot></table>${j.notes && !invoice ? `<p class="notes"><b>Notes</b><br>${esc(j.notes).replace(/\n/g, '<br>')}</p>` : ''}
+${j.gst ? '' : '<p class="fine">No GST has been charged.</p>'}${bank && b.bank_acc ? `<p>${invoice ? '' : `Please pay the ${money(due.cents)} deposit to lock in your day. `}Bank transfer: ${esc(b.bank_name)}, BSB ${esc(b.bank_bsb)}, account ${esc(b.bank_acc)}. Use ${esc(j.ref)} as the reference.</p>` : ''}</article>
 <p class="err" role="alert"></p><div class="acts">${payable && cards ? `<button class="btn" data-post="/job/${j.token}/pay">${j.status === 'quoted' ? 'Accept and pay' : 'Pay'} ${due.kind === 'deposit' ? 'the deposit, ' : ''}${money(due.cents)}</button>` : ''}
 ${j.status === 'quoted' && !expired && !(payable && cards) ? `<button class="btn" data-post="/job/${j.token}/accept">Accept this quote</button>` : ''}${lapsed ? '<a class="btn" href="/book">Pick another time</a>' : ''}<button class="btn ghost" data-print>Print or save</button></div>
 ${['confirmed', 'requested', 'quoted'].includes(j.status) ? `<p>Need to change something? Ring or text me on <a href="${tel(s)}">${esc(b.phone)}</a>.</p>` : ''}</div>`,
